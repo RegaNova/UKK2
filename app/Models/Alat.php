@@ -21,4 +21,9 @@ class Alat extends Model
     {
         return $this->belongsTo(Kategori::class);
     }
+
+    public function details()
+    {
+        return $this->hasMany(PeminjamanDetail::class);
+    }
 }

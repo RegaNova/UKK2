@@ -21,9 +21,21 @@ class ManageUserRequest extends FormRequest
      */
     public function rules(): array
     {
+        $user = $this->route('user');
+        $userId = $user ? $user->id : null;
+
+        if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
+            return [
+                "name"=> "required|string|max:255",
+                "email"=> "required|email|max:255|unique:users,email," . $userId,
+                "password"=> "nullable|string|min:6|max:16",
+                "role"=> "required|in:petugas,user",
+            ];
+        }
+
         return [
             "name"=> "required|string|max:255",
-            "email"=> "required|email|max:255|unique:users,email,except,id",
+            "email"=> "required|email|max:255|unique:users,email",
             "password"=> "required|string|min:6|max:16",
             "role"=> "required|in:petugas,user",
         ];

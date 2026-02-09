@@ -23,12 +23,22 @@
         </ul>
     @endif
 
-    {{-- USER --}}
+{{-- USER --}}
     @if (auth()->user()->role === 'user')
         <ul class="nav flex-column gap-2">
-            <li><a href="/user/dashboard" class="nav-link text-white">List Alat</a></li>
-            <li><a href="/user/peminjaman" class="nav-link text-white">Peminjaman</a></li>
-            <li><a href="/user/log" class="nav-link text-white">Log Aktivitas</a></li>
+            <li><a href="/user/dashboard" class="nav-link text-white">Dashboard</a></li>
+            <li><a href="/user/alat" class="nav-link text-white">List Alat</a></li>
+            <li><a href="/user/peminjaman" class="nav-link text-white">Peminjaman Saya</a></li>
+        </ul>
+    @endif
+
+    {{-- PETUGAS --}}
+    @if (auth()->user()->role === 'petugas')
+        <ul class="nav flex-column gap-2">
+            <li><a href="/petugas/dashboard" class="nav-link text-white">Dashboard</a></li>
+            <li><a href="/petugas/approval" class="nav-link text-white">Persetujuan Peminjaman</a></li>
+            <li><a href="/petugas/pengembalian" class="nav-link text-white">Pengembalian Alat</a></li>
+            <li><a href="/petugas/log" class="nav-link text-white">Log Aktivitas</a></li>
         </ul>
     @endif
 </div>

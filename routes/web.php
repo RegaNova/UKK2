@@ -32,11 +32,25 @@ Route::middleware('auth')->group(function () {
         Route::resource('/admin/alat', AlatController::class);
     });
 
-    Route::middleware('role:petugas')->group(function () {
+Route::middleware('role:petugas')->group(function () {
         Route::get('/petugas/dashboard', [PetugasController::class, 'index'])->name('petugas.dashboard');
+        Route::get('/petugas/approval', [PetugasController::class, 'approval'])->name('petugas.approval');
+        Route::post('/petugas/approval/{id}/approve', [PetugasController::class, 'approve'])->name('petugas.approval.approve');
+        Route::post('/petugas/approval/{id}/reject', [PetugasController::class, 'reject'])->name('petugas.approval.reject');
+        Route::get('/petugas/pengembalian', [PetugasController::class, 'pengembalian'])->name('petugas.pengembalian');
+        Route::post('/petugas/pengembalian/{id}', [PetugasController::class, 'prosesPengembalian'])->name('petugas.pengembalian.proses');
+        Route::get('/petugas/log', [PetugasController::class, 'log'])->name('petugas.log');
     });
 
     Route::middleware('role:user')->group(function () {
         Route::get('/user/dashboard', [UserController::class, 'index'])->name('user.dashboard');
+        Route::get('/user/alat', [UserController::class, 'alat'])->name('user.alat.index');
+        Route::get('/user/peminjaman', [UserController::class, 'peminjaman'])->name('user.peminjaman');
+        Route::get('/user/peminjaman/create', [UserController::class, 'createPeminjaman'])->name('user.peminjaman.create');
+        Route::post('/user/peminjaman', [UserController::class, 'storePeminjaman'])->name('user.peminjaman.store');
+        Route::put('/user/peminjaman/{id}/pengembalian', [UserController::class, 'requestPengembalian'])->name('user.peminjaman.pengembalian');
+        
+        // API endpoint untuk get alat by kategori
+        Route::get('/api/kategori/{kategori}/alats', [UserController::class, 'getAlatsByKategori'])->name('api.kategori.alats');
     });
 });

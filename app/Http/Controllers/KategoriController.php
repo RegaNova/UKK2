@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Kategori;
 use Illuminate\Http\Request;
+use App\Http\Requests\KategoriRequest;
 
 class KategoriController extends Controller
 {
@@ -27,15 +28,9 @@ class KategoriController extends Controller
     /**
      * Store a newly created kategori in database.
      */
-    public function store(Request $request)
+    public function store(KategoriRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:kategoris,name',
-        ], [
-            'name.required' => 'Nama kategori wajib diisi',
-            'name.max' => 'Nama kategori maksimal 255 karakter',
-            'name.unique' => 'Nama kategori sudah ada',
-        ]);
+        $validated = $request->validated();
 
         Kategori::create($validated);
 
@@ -53,15 +48,9 @@ class KategoriController extends Controller
     /**
      * Update the specified kategori in database.
      */
-    public function update(Request $request, Kategori $kategori)
+    public function update(KategoriRequest $request, Kategori $kategori)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:kategoris,name,' . $kategori->id,
-        ], [
-            'name.required' => 'Nama kategori wajib diisi',
-            'name.max' => 'Nama kategori maksimal 255 karakter',
-            'name.unique' => 'Nama kategori sudah ada',
-        ]);
+        $validated = $request->validated();
 
         $kategori->update($validated);
 

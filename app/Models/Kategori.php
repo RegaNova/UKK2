@@ -13,7 +13,7 @@ class Kategori extends Model
         'name',
     ];
 
-    public function kategori()
+    public function alat()
     {
         return $this->hasMany(Alat::class);
     }

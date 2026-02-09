@@ -3,142 +3,115 @@
 @section('title', 'Tambah Alat')
 
 @section('content')
-    <div class="container mt-2">
-        <div class="row">
-            <div class="col-md-8">
-                <h2 class="mb-4">Tambah Alat</h2>
+<div class="container mt-3">
+    <div class="row justify-content-center">
+        {{-- FORM FULL KE KANAN --}}
+        <div class="col-md-10">
 
-                <form action="{{ route('alat.store') }}" method="POST" enctype="multipart/form-data" class="needs-validation"
-                    novalidate>
-                    @csrf
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="mb-4">Tambah Alat</h4>
 
-                    {{-- Nama Alat --}}
-                    <div class="mb-3">
-                        <label class="form-label">Nama Alat</label>
-                        <input type="text" name="name" value="{{ old('name') }}"
-                            class="form-control
-                        @error('name') is-invalid
-                        @elseif(old('name')) is-valid
-                        @enderror"
-                            placeholder="Nama alat" required>
+                    <form action="{{ route('alat.store') }}" method="POST" enctype="multipart/form-data">
+                        @csrf
 
-                        @error('name')
-                            <div class="invalid-feedback">
-                                {{ $message }}
+                        <div class="row">
+                            {{-- Nama Alat --}}
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nama Alat</label>
+                                <input type="text" name="name" value="{{ old('name') }}"
+                                    class="form-control @error('name') is-invalid @enderror"
+                                    placeholder="Nama alat">
+
+                                @error('name')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
-                        @enderror
 
-                        @if (old('name') && !$errors->has('name'))
-                            <div class="valid-feedback">
-                                Looks good!
+                            {{-- Kategori --}}
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Kategori</label>
+                                <select name="kategori_id"
+                                    class="form-select @error('kategori_id') is-invalid @enderror">
+                                    <option value="">-- Pilih Kategori --</option>
+                                    @foreach ($kategoris as $kategori)
+                                        <option value="{{ $kategori->id }}"
+                                            {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>
+                                            {{ $kategori->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
+                                @error('kategori_id')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
-                        @endif
-                    </div>
 
-                    {{-- Kategori --}}
-                    <div class="mb-3">
-                        <label class="form-label">Kategori</label>
-                        <select name="kategori_id"
-                            class="form-select
-                        @error('kategori_id') is-invalid
-                        @elseif(old('kategori_id')) is-valid
-                        @enderror"
-                            required>
-                            <option value="">-- Pilih Kategori --</option>
-                            @foreach ($kategoris as $kategori)
-                                <option value="{{ $kategori->id }}"
-                                    {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>
-                                    {{ $kategori->name }}
-                                </option>
-                            @endforeach
-                        </select>
+                            {{-- Jumlah --}}
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Jumlah</label>
+                                <input type="number" name="quantity" value="{{ old('quantity') }}"
+                                    class="form-control @error('quantity') is-invalid @enderror"
+                                    min="1">
 
-                        @error('kategori_id')
-                            <div class="invalid-feedback">
-                                {{ $message }}
+                                @error('quantity')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
-                        @enderror
-                    </div>
 
-                    {{-- Jumlah --}}
-                    <div class="mb-3">
-                        <label class="form-label">Jumlah</label>
-                        <input type="number" name="quantity" value="{{ old('quantity') }}"
-                            class="form-control
-                        @error('quantity') is-invalid
-                        @elseif(old('quantity')) is-valid
-                        @enderror"
-                            placeholder="Jumlah alat" min="1" required>
+                            {{-- Denda --}}
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Denda Per Hari (Rp)</label>
+                                <input type="number" name="denda" value="{{ old('denda') }}"
+                                    class="form-control @error('denda') is-invalid @enderror"
+                                    min="0">
 
-                        @error('quantity')
-                            <div class="invalid-feedback">
-                                {{ $message }}
+                                @error('denda')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
                             </div>
-                        @enderror
-                    </div>
 
-                    {{-- Denda --}}
-                    <div class="mb-3">
-                        <label class="form-label">Denda Per Hari (Rp)</label>
-                        <input type="number" name="denda" value="{{ old('denda') }}"
-                            class="form-control
-                        @error('denda') is-invalid
-                        @elseif(old('denda')) is-valid
-                        @enderror"
-                            placeholder="Nominal denda" min="0" required>
+                            {{-- Foto --}}
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Foto Alat</label>
+                                <input type="file" name="foto"
+                                    class="form-control @error('foto') is-invalid @enderror">
 
-                        @error('denda')
-                            <div class="invalid-feedback">
-                                {{ $message }}
+                                @error('foto')
+                                    <div class="invalid-feedback">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
+
+                                <small class="text-muted">
+                                    Maksimal 2 MB. JPG, PNG, GIF
+                                </small>
                             </div>
-                        @enderror
-                    </div>
+                        </div>
 
-                    {{-- Foto --}}
-                    <div class="mb-3">
-                        <label class="form-label">Foto Alat</label>
-                        <input type="file" name="foto" accept="image/*"
-                            class="form-control @error('foto') is-invalid @enderror">
+                        {{-- BUTTON KANAN --}}
+                        <div class="d-flex justify-content-end gap-2 mt-3">
+                            <a href="{{ route('alat.index') }}" class="btn btn-secondary">
+                                Batal
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                Simpan
+                            </button>
+                        </div>
 
-                        <small class="text-muted">
-                            Maksimal 2 MB. Format: JPG, PNG, GIF
-                        </small>
-
-                        @error('foto')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-
-                    {{-- Button --}}
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">
-                            Simpan
-                        </button>
-                        <a href="{{ route('alat.index') }}" class="btn btn-secondary">
-                            Batal
-                        </a>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
+
         </div>
     </div>
-
-    {{-- Bootstrap validation JS --}}
-    <script>
-        (() => {
-            'use strict'
-            const forms = document.querySelectorAll('.needs-validation')
-            Array.from(forms).forEach(form => {
-                form.addEventListener('submit', event => {
-                    if (!form.checkValidity()) {
-                        event.preventDefault()
-                        event.stopPropagation()
-                    }
-                    form.classList.add('was-validated')
-                }, false)
-            })
-        })()
-    </script>
+</div>
 @endsection

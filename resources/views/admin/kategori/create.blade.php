@@ -3,65 +3,38 @@
 @section('title', 'Tambah Kategori')
 
 @section('content')
-    <div class="container mt-2">
-        <div class="row">
-            <div class="col-md-8">
-                <h2 class="mb-4">Tambah Kategori Baru</h2>
+<div class="container mt-3">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
 
-                <form action="{{ route('kategori.store') }}" method="POST" class="needs-validation" novalidate>
-                    @csrf
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="mb-4">Tambah Kategori Baru</h4>
 
-                    {{-- Nama Kategori --}}
-                    <div class="mb-3">
-                        <label class="form-label">Nama Kategori</label>
-                        <input type="text" name="name" value="{{ old('name') }}"
-                            class="form-control
-                        @error('name') is-invalid
-                        @elseif(old('name')) is-valid
-                        @enderror"
-                            placeholder="Nama kategori" required>
+                    <form action="{{ route('kategori.store') }}" method="POST">
+                        @csrf
 
-                        @error('name')
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                        <div class="mb-3">
+                            <label class="form-label">Nama Kategori</label>
+                            <input type="text" name="name" value="{{ old('name') }}"
+                                class="form-control @error('name') is-invalid @enderror"
+                                placeholder="Nama kategori">
 
-                        @if (old('name') && !$errors->has('name'))
-                            <div class="valid-feedback">
-                                Looks good!
-                            </div>
-                        @endif
-                    </div>
+                            @error('name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
 
-                    {{-- Button --}}
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">
-                            Simpan
-                        </button>
-                        <a href="{{ route('kategori.index') }}" class="btn btn-secondary">
-                            Batal
-                        </a>
-                    </div>
-                </form>
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{{ route('kategori.index') }}" class="btn btn-secondary">Batal</a>
+                            <button type="submit" class="btn btn-primary">Simpan</button>
+                        </div>
+                    </form>
+
+                </div>
             </div>
+
         </div>
     </div>
-
-    {{-- Bootstrap validation JS --}}
-    <script>
-        (() => {
-            'use strict'
-            const forms = document.querySelectorAll('.needs-validation')
-            Array.from(forms).forEach(form => {
-                form.addEventListener('submit', event => {
-                    if (!form.checkValidity()) {
-                        event.preventDefault()
-                        event.stopPropagation()
-                    }
-                    form.classList.add('was-validated')
-                }, false)
-            })
-        })()
-    </script>
+</div>
 @endsection

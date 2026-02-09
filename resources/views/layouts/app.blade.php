@@ -40,7 +40,7 @@
                 <div class="dropdown">
                     <button class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
                         @if(auth()->user()->profile_photo)
-                            <img src="{{ asset('uploads/profile/' . auth()->user()->profile_photo) }}" 
+                            <img src="{{ asset(auth()->user()->profile_photo) }}" 
                                  alt="Profile" 
                                  class="rounded-circle"
                                  style="width: 30px; height: 30px; object-fit: cover;">

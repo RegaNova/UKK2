@@ -55,7 +55,7 @@ class ManageUserController extends Controller
             'role' => $validated['role'],
         ]);
 
-        return redirect()->route('manage-user.index')->with('success', 'User berhasil ditambahkan');
+        return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan');
     }
 
     /**
@@ -98,7 +98,7 @@ class ManageUserController extends Controller
             $user->update(['password' => Hash::make($validated['password'])]);
         }
 
-        return redirect()->route('manage-user.index')->with('success', 'User berhasil diperbarui');
+        return redirect()->route('user.index')->with('success', 'User berhasil diperbarui');
     }
 
     /**
@@ -107,6 +107,6 @@ class ManageUserController extends Controller
     public function destroy(User $user)
     {
         $user->delete();
-        return redirect()->route('manage-user.index')->with('success', 'User berhasil dihapus');
+        return redirect()->route('user.index')->with('success', 'User berhasil dihapus');
     }
 }
