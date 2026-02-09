@@ -96,24 +96,25 @@ class UserController extends Controller
                 ->with('warning', 'Anda sudah memiliki peminjaman yang masih aktif.');
         }
 
-        // Validasi input - new format with nested arrays
+        // Validasi input - mengikuti struktur form: alat[...]
         $validated = $request->validate([
-            'alats' => 'required|array|min:1',
-            'alats.*.alat_id' => 'required|exists:alats,id',
-            'alats.*.quantity' => 'required|integer|min:1',
+            'alat' => 'required|array|min:1',
+            'alat.*.alat_id' => 'required|exists:alats,id',
+            'alat.*.quantity' => 'required|integer|min:1',
             'durasi_hari' => 'required|integer|min:1|max:30',
+            'keterangan' => 'nullable|string|max:255',
         ]);
 
         $details = [];
 
-        foreach ($request->alats as $alatItem) {
+        foreach ($request->alat as $alatItem) {
             $alatId = $alatItem['alat_id'];
             $jumlah = $alatItem['quantity'];
             
             $alat = Alat::findOrFail($alatId);
             
             if ($alat->quantity < $jumlah) {
-                return back()->with('error', 'Stok ' . $alat->name . ' tidak mencukupi. Stok tersedia: ' . $alat->quantity);
+                return back()->with('error', 'Stok ' . $alat->name . ' tidak mencukupi. Stok tersedia: ' . $alat->quantity)->withInput();
             }
 
             $details[] = [
@@ -123,7 +124,7 @@ class UserController extends Controller
         }
 
         if (empty($details)) {
-            return back()->with('error', 'Pilih minimal satu alat.');
+            return back()->with('error', 'Pilih minimal satu alat.')->withInput();
         }
 
         // Buat peminjaman
@@ -165,9 +166,9 @@ class UserController extends Controller
     /**
      * Get alat by kategori (for AJAX).
      */
-    public function getAlatsByKategori($kategoriId)
+    public function getAlatsByKategori($kategori)
     {
-        $alats = Alat::where('kategori_id', $kategoriId)
+        $alats = Alat::where('kategori_id', $kategori)
             ->where('quantity', '>', 0)
             ->get();
 

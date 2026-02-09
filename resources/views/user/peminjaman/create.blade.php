@@ -33,33 +33,53 @@
                         <form action="{{ route('user.peminjaman.store') }}" method="POST" id="peminjamanForm">
                             @csrf
 
+                            {{-- Global error summary (opsional, tampilkan semua error) --}}
+                            @if ($errors->any())
+                                <div class="alert alert-danger">
+                                    <ul class="mb-0">
+                                        @foreach ($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
                             {{-- Dynamic Form Container --}}
                             <div id="alat-container">
                                 <div class="alat-row mb-3 p-3 border rounded bg-light" data-row-id="0">
                                     <div class="row align-items-end">
-                                        <div class="col-md-4">
+                                        <div class="col-md-4 mb-3 mb-md-0">
                                             <label class="form-label">Kategori <span class="text-danger">*</span></label>
-                                            <select class="form-select kategori-select" name="alat[0][kategori_id]"
+                                            <select class="form-select kategori-select @error('alat.0.kategori_id') is-invalid @enderror" name="alat[0][kategori_id]"
                                                 required>
                                                 <option value="">-- Pilih Kategori --</option>
                                                 @foreach ($kategoris as $kategori)
-                                                    <option value="{{ $kategori->id }}">{{ $kategori->name }}</option>
+                                                    <option value="{{ $kategori->id }}" {{ old('alat.0.kategori_id') == $kategori->id ? 'selected' : '' }}>{{ $kategori->name }}</option>
                                                 @endforeach
                                             </select>
+                                            @error('alat.0.kategori_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
-                                        <div class="col-md-5">
+                                        <div class="col-md-5 mb-3 mb-md-0">
                                             <label class="form-label">Alat <span class="text-danger">*</span></label>
-                                            <select class="form-select alat-select" name="alat[0][alat_id]" required
+                                            <select class="form-select alat-select @error('alat.0.alat_id') is-invalid @enderror" name="alat[0][alat_id]" required
                                                 disabled>
                                                 <option value="">-- Pilih Kategori Dulu --</option>
                                             </select>
+                                            @error('alat.0.alat_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
-                                        <div class="col-md-2">
+                                        <div class="col-md-2 mb-3 mb-md-0">
                                             <label class="form-label">Jumlah <span class="text-danger">*</span></label>
-                                            <input type="number" class="form-control jumlah-input"
-                                                name="alat[0][quantity]" value="1" min="1" disabled required>
+                                            <input type="number" class="form-control jumlah-input @error('alat.0.quantity') is-invalid @enderror"
+                                                name="alat[0][quantity]" value="{{ old('alat.0.quantity', 1) }}" min="1" disabled required>
                                             <small class="text-muted stok-info d-none">Stok: <span
                                                     class="stok-value">0</span></small>
+                                            @error('alat.0.quantity')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
                                         <div class="col-md-1">
                                             <button type="button" class="btn btn-danger remove-row w-100" disabled>
@@ -92,8 +112,11 @@
 
                             <div class="mb-3">
                                 <label for="keterangan" class="form-label">Keterangan</label>
-                                <textarea class="form-control" id="keterangan" name="keterangan" rows="3"
+                                <textarea class="form-control @error('keterangan') is-invalid @enderror" id="keterangan" name="keterangan" rows="3"
                                     placeholder="Tambahkan keterangan jika diperlukan...">{{ old('keterangan') }}</textarea>
+                                @error('keterangan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
 
                             <div class="d-grid gap-2">
@@ -119,8 +142,23 @@
                 const submitBtn = document.getElementById('submitBtn');
                 let rowCounter = 1;
 
-                // Kategori data from server
-                const kategoris = @json($kategoris->load('alat'));
+                // Fetch alat by kategori from server (AJAX)
+                async function fetchAlatsByKategori(kategoriId) {
+                    try {
+                        const resp = await fetch(`{{ url('/api/kategori') }}/${kategoriId}/alats`, {
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            },
+                            credentials: 'same-origin'
+                        });
+                        if (!resp.ok) throw new Error('Gagal mengambil data alat');
+                        return await resp.json();
+                    } catch (e) {
+                        console.error(e);
+                        return [];
+                    }
+                }
 
                 function getSelectedAlatIds() {
                     const selectedIds = [];
@@ -132,13 +170,9 @@
                     return selectedIds;
                 }
 
-                function populateAlatOptions(kategoriId, excludeIds = []) {
-                    let alat = [];
-                    const kategori = kategoris.find(k => k.id == kategoriId);
-                    if (kategori) {
-                        alat = kategori.alat.filter(alat => !excludeIds.includes(alat.id));
-                    }
-                    return alat;
+                async function populateAlatOptions(kategoriId, excludeIds = []) {
+                    const alats = await fetchAlatsByKategori(kategoriId);
+                    return alats.filter(a => !excludeIds.includes(parseInt(a.id)));
                 }
 
                 function updateSubmitButton() {
@@ -154,7 +188,7 @@
                     submitBtn.disabled = !hasValidSelection;
                 }
 
-                function loadAlats(row, kategoriId, selectedAlatId = null) {
+                async function loadAlats(row, kategoriId, selectedAlatId = null) {
                     const alatSelect = row.querySelector('.alat-select');
                     const stokInfo = row.querySelector('.stok-info');
                     const quantityInput = row.querySelector('.jumlah-input');
@@ -171,16 +205,16 @@
                     }
 
                     const excludeIds = getSelectedAlatIds();
-                    const alat = populateAlatOptions(kategoriId, excludeIds);
+                    const alat = await populateAlatOptions(kategoriId, excludeIds);
 
-                    if (alat.length === 0) {
+                    if (!alat || alat.length === 0) {
                         alatSelect.innerHTML = '<option value="">-- Tidak ada alat tersedia --</option>';
                     } else {
                         let options = '<option value="">-- Pilih Alat --</option>';
-                        alat.forEach(alat => {
-                            const selected = selectedAlatId == alat.id ? 'selected' : '';
-                            options +=
-                                `<option value="${alat.id}" ${selected}>${alat.name} (Stok: ${alat.quantity})</option>`;
+                        alat.forEach(item => {
+                            const selected = selectedAlatId == item.id ? 'selected' : '';
+                            const stok = item.quantity ?? 0;
+                            options += `<option value="${item.id}" ${selected}>${item.name} (Stok: ${stok})</option>`;
                         });
                         alatSelect.innerHTML = options;
                     }
@@ -197,17 +231,16 @@
                     row.className = 'alat-row mb-3 p-3 border rounded bg-light';
                     row.dataset.rowId = rowCounter;
 
-                    let options = '<option value="">-- Pilih Kategori --</option>';
-                    kategoris.forEach(kategori => {
-                        options += `<option value="${kategori.id}">${kategori.name}</option>`;
-                    });
+                    // Salin opsi kategori dari baris pertama yang dirender server
+                    const firstKategoriSelect = container.querySelector('.alat-row .kategori-select');
+                    const kategoriOptions = firstKategoriSelect ? firstKategoriSelect.innerHTML : '<option value="">-- Pilih Kategori --</option>';
 
                     row.innerHTML = `
                 <div class="row align-items-end">
                     <div class="col-md-4">
                         <label class="form-label">Kategori <span class="text-danger">*</span></label>
                         <select class="form-select kategori-select" name="alat[${rowCounter}][kategori_id]" required>
-                            ${options}
+                            ${kategoriOptions}
                         </select>
                     </div>
                     <div class="col-md-5">
@@ -303,6 +336,26 @@
                 // Initialize first row events
                 const firstRow = container.querySelector('.alat-row');
                 attachRowEvents(firstRow);
+
+                // Inisialisasi berdasarkan old input (jika ada)
+                const oldFirstKategori = @json(old('alat.0.kategori_id'));
+                const oldFirstAlat = @json(old('alat.0.alat_id'));
+                const oldFirstQty = @json(old('alat.0.quantity'));
+                (async () => {
+                    if (oldFirstKategori) {
+                        await loadAlats(firstRow, oldFirstKategori, oldFirstAlat ?? null);
+                        const alatSelect = firstRow.querySelector('.alat-select');
+                        if (oldFirstAlat) {
+                            alatSelect.value = String(oldFirstAlat);
+                            // Trigger change agar stok dan jumlah terupdate
+                            alatSelect.dispatchEvent(new Event('change'));
+                            const jumlahInput = firstRow.querySelector('.jumlah-input');
+                            if (oldFirstQty) {
+                                jumlahInput.value = oldFirstQty;
+                            }
+                        }
+                    }
+                })();
 
                 // Enable remove button if more than one row (after page reload with errors)
                 const allRows = container.querySelectorAll('.alat-row');

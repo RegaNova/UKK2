@@ -9,7 +9,7 @@ class Peminjaman extends Model
 {
     use HasFactory;
 
-protected $fillable = [
+    protected $fillable = [
         'user_id',
         'durasi_hari',
         'status',
@@ -31,4 +31,3 @@ protected $fillable = [
         return $this->hasMany(PeminjamanDetail::class);
     }
 }
-

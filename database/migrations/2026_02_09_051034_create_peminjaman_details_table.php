@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('peminjaman_details', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('peminjaman_id')->constrained('peminjaman')->onDelete('cascade');
+            $table->foreignId('peminjaman_id')->constrained('peminjamen')->onDelete('cascade');
             $table->foreignId('alat_id')->constrained('alats')->onDelete('cascade');
             $table->integer('quantity');
             $table->decimal('denda', 15, 3)->default(0);
