@@ -7,6 +7,8 @@
 
     <!-- Bootstrap Offline -->
     <link rel="stylesheet" href="{{ asset('bootstrap/css/bootstrap.min.css') }}">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
         body {
@@ -34,10 +36,36 @@
                     Login sebagai: <strong>{{ auth()->user()->name }}</strong>
                 </span>
 
-                <form method="POST" action="/logout">
-                    @csrf
-                    <button class="btn btn-outline-danger btn-sm">Logout</button>
-                </form>
+                {{-- Profile Dropdown --}}
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                        @if(auth()->user()->profile_photo)
+                            <img src="{{ asset('uploads/profile/' . auth()->user()->profile_photo) }}" 
+                                 alt="Profile" 
+                                 class="rounded-circle"
+                                 style="width: 30px; height: 30px; object-fit: cover;">
+                        @else
+                            <i class="bi bi-person-circle"></i>
+                        @endif
+                        <span>{{ auth()->user()->name }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="/profile">
+                                <i class="bi bi-person me-2"></i>Profile
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="POST" action="/logout" class="m-0">
+                                @csrf
+                                <button class="dropdown-item text-danger">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
             </nav>
 
             <main class="p-4">

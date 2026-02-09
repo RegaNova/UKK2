@@ -29,14 +29,16 @@
                             <td>{{ $kategori->name }}</td>
                             <td>{{ $kategori->created_at->format('d/m/Y H:i') }}</td>
                             <td>
-                                <a href="{{ route('kategori.edit', $kategori->id) }}"
-                                    class="btn btn-sm btn-warning">Edit</a>
-                                <form action="{{ route('kategori.destroy', $kategori->id) }}" method="POST"
-                                    style="display:inline;" onclick="return confirm('Hapus kategori ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                                </form>
+                                <div class="d-flex gap-1">
+                                    <a href="{{ route('kategori.edit', $kategori->id) }}"
+                                        class="btn btn-sm btn-warning">Edit</a>
+                                    <form action="{{ route('kategori.destroy', $kategori->id) }}" method="POST"
+                                        onclick="return confirm('Hapus kategori ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -48,19 +50,10 @@
             </table>
         </div>
 
-        @if ($kategoris->count() > 0)
-            <div class="d-flex justify-content-center">
+    @if ($kategoris->count() > 0)
+            <div class="d-flex justify-content-start">
                 {{ $kategoris->links() }}
             </div>
         @endif
     </div>
-@endsection
-</div>
-
-@if ($kategoris->hasPages())
-    <div class="d-flex justify-content-end mt-3">
-        {{ $kategoris->links('pagination::bootstrap-4') }}
-    </div>
-@endif
-</div>
 @endsection
