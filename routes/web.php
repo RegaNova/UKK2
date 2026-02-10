@@ -9,6 +9,7 @@ use App\Http\Controllers\ManageUserController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\AlatController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\AdminLogController;
 
 Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
@@ -30,6 +31,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('/admin/user', ManageUserController::class);
         Route::resource('/admin/kategori', KategoriController::class);
         Route::resource('/admin/alat', AlatController::class);
+        Route::get('/admin/log-aktivitas', [AdminLogController::class, 'index'])->name('admin.logs.index');
+        Route::get('/admin/log-aktivitas/export', [AdminLogController::class, 'export'])->name('admin.logs.export');
     });
 
 Route::middleware('role:petugas')->group(function () {

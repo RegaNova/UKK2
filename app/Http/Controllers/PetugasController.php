@@ -6,6 +6,7 @@ use App\Models\Peminjaman;
 use App\Models\PeminjamanDetail;
 use App\Models\Alat;
 use App\Models\LogPetugas;
+use App\Models\AdminLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -59,12 +60,21 @@ class PetugasController extends Controller
             $alat->decrement('quantity', $detail->quantity);
         }
 
-        // Catat log aktivitas
+        // Catat log aktivitas (Petugas)
         LogPetugas::create([
             'petugas_id' => Auth::id(),
             'peminjaman_id' => $peminjaman->id,
             'aksi' => 'approve',
             'keterangan' => 'Menyetujui peminjaman untuk ' . $peminjaman->user->name,
+        ]);
+        // Catat log aktivitas (Admin view)
+        AdminLog::createLog([
+            'admin_id' => Auth::id(),
+            'action' => 'peminjaman_disetujui',
+            'module' => 'peminjaman',
+            'target_type' => Peminjaman::class,
+            'target_id' => $peminjaman->id,
+            'description' => 'Petugas menyetujui peminjaman #' . $peminjaman->id . ' milik ' . $peminjaman->user->name,
         ]);
 
         return redirect()->route('petugas.approval')
@@ -88,12 +98,21 @@ class PetugasController extends Controller
             'keterangan' => 'Ditolak: ' . $request->alasan_penolakan,
         ]);
 
-        // Catat log aktivitas
+        // Catat log aktivitas (Petugas)
         LogPetugas::create([
             'petugas_id' => Auth::id(),
             'peminjaman_id' => $peminjaman->id,
             'aksi' => 'reject',
             'keterangan' => 'Menolak peminjaman untuk ' . $peminjaman->user->name . '. Alasan: ' . $request->alasan_penolakan,
+        ]);
+        // Catat log aktivitas (Admin view)
+        AdminLog::createLog([
+            'admin_id' => Auth::id(),
+            'action' => 'peminjaman_ditolak',
+            'module' => 'peminjaman',
+            'target_type' => Peminjaman::class,
+            'target_id' => $peminjaman->id,
+            'description' => 'Petugas menolak peminjaman #' . $peminjaman->id . ' milik ' . $peminjaman->user->name . '. Alasan: ' . $request->alasan_penolakan,
         ]);
 
         return redirect()->route('petugas.approval')
@@ -135,12 +154,21 @@ class PetugasController extends Controller
             $alat->increment('quantity', $detail->quantity);
         }
 
-        // Catat log aktivitas
+        // Catat log aktivitas (Petugas)
         LogPetugas::create([
             'petugas_id' => Auth::id(),
             'peminjaman_id' => $peminjaman->id,
             'aksi' => 'pengembalian',
             'keterangan' => 'Memproses pengembalian untuk ' . $peminjaman->user->name . '. Kondisi: ' . $request->kondisi,
+        ]);
+        // Catat log aktivitas (Admin view)
+        AdminLog::createLog([
+            'admin_id' => Auth::id(),
+            'action' => 'peminjaman_dikembalikan',
+            'module' => 'peminjaman',
+            'target_type' => Peminjaman::class,
+            'target_id' => $peminjaman->id,
+            'description' => 'Petugas memproses pengembalian #' . $peminjaman->id . ' milik ' . $peminjaman->user->name . '. Kondisi: ' . $request->kondisi,
         ]);
 
         return redirect()->route('petugas.pengembalian')

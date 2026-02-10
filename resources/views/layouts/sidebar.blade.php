@@ -8,7 +8,7 @@
             <li><a href="/admin/user" class="nav-link text-white">Manajemen User</a></li>
             <li><a href="/admin/alat" class="nav-link text-white">Manajemen Alat</a></li>
             <li><a href="/admin/kategori" class="nav-link text-white">Manajemen Kategori</a></li>
-            <li><a href="/admin/log" class="nav-link text-white">Log Aktivitas</a></li>
+            <li><a href="/admin/log-aktivitas" class="nav-link text-white">Log Aktivitas</a></li>
         </ul>
     @endif
 

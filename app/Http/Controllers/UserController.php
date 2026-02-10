@@ -7,6 +7,7 @@ use App\Models\Kategori;
 use App\Models\Peminjaman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\AdminLog;
 
 class UserController extends Controller
 {
@@ -139,6 +140,16 @@ class UserController extends Controller
         foreach ($details as $detail) {
             $peminjaman->details()->create($detail);
         }
+
+        // Log aktivitas (untuk pantauan admin)
+        AdminLog::createLog([
+            'admin_id' => $user->id, // actor id (user)
+            'action' => 'peminjaman_diajukan',
+            'module' => 'peminjaman',
+            'target_type' => Peminjaman::class,
+            'target_id' => $peminjaman->id,
+            'description' => 'User mengajukan peminjaman #' . $peminjaman->id . ' dengan ' . count($details) . ' item.',
+        ]);
 
         return redirect()->route('user.peminjaman')
             ->with('success', 'Permintaan peminjaman berhasil diajukan. Menunggu persetujuan petugas.');

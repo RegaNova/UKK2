@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Alat;
 use App\Models\Kategori;
+use App\Models\AdminLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AlatController extends Controller
 {
@@ -60,7 +62,17 @@ class AlatController extends Controller
             $validated['foto'] = 'uploads/alat/' . $filename;
         }
 
-        Alat::create($validated);
+        $alat = Alat::create($validated);
+
+        // Log aktivitas admin: tambah alat
+        AdminLog::createLog([
+            'admin_id' => Auth::id(),
+            'action' => 'alat_ditambah',
+            'module' => 'alat',
+            'target_type' => Alat::class,
+            'target_id' => $alat->id,
+            'description' => 'Tambah alat: ' . $alat->name . ' (qty: ' . $alat->quantity . ', denda: ' . $alat->denda . ')',
+        ]);
 
         return redirect()->route('alat.index')->with('success', 'Alat berhasil ditambahkan');
     }
@@ -113,6 +125,16 @@ class AlatController extends Controller
 
         $alat->update($validated);
 
+        // Log aktivitas admin: ubah alat
+        AdminLog::createLog([
+            'admin_id' => Auth::id(),
+            'action' => 'alat_diubah',
+            'module' => 'alat',
+            'target_type' => Alat::class,
+            'target_id' => $alat->id,
+            'description' => 'Ubah alat: ' . $alat->name . ' (qty: ' . $alat->quantity . ', denda: ' . $alat->denda . ')',
+        ]);
+
         return redirect()->route('alat.index')->with('success', 'Alat berhasil diperbarui');
     }
 
@@ -124,7 +146,19 @@ class AlatController extends Controller
         if ($alat->foto && file_exists(public_path($alat->foto))) {
             unlink(public_path($alat->foto));
         }
+        $nama = $alat->name;
+        $id = $alat->id;
         $alat->delete();
+
+        // Log aktivitas admin: hapus alat
+        AdminLog::createLog([
+            'admin_id' => Auth::id(),
+            'action' => 'alat_dihapus',
+            'module' => 'alat',
+            'target_type' => Alat::class,
+            'target_id' => $id,
+            'description' => 'Hapus alat: ' . $nama,
+        ]);
         return redirect()->route('alat.index')->with('success', 'Alat berhasil dihapus');
     }
 }
